@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Memorama de Lengua</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f1ec;
+        text-align: center;
+    }
+
+    h1 {
+        color: #006847;
+    }
+
+    .board {
+        width: 600px;
+        margin: 20px auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    .card {
+        height: 100px;
+        background: #ce1126;
+        color: white;
+        font-size: 16px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 12px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .card.flipped {
+        background: white;
+        color: black;
+        cursor: default;
+    }
+
+    .card.matched {
+        background: #006847;
+        color: white;
+        cursor: default;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Memorama de Lengua</h1>
+<p>Encuentra los pares y responde correctamente</p>
+
+<div class="board" id="board"></div>
+
+<script>
+    const cardsData = [
+        { word: "Sustantivo", question: "¿Qué nombra personas, animales o cosas?", answer: "Sustantivo" },
+        { word: "Sustantivo", question: "¿Qué nombra personas, animales o cosas?", answer: "Sustantivo" },
+
+        { word: "Verbo", question: "¿Qué palabra indica acción?", answer: "Verbo" },
+        { word: "Verbo", question: "¿Qué palabra indica acción?", answer: "Verbo" },
+
+        { word: "Adjetivo", question: "¿Qué palabra describe al sustantivo?", answer: "Adjetivo" },
+        { word: "Adjetivo", question: "¿Qué palabra describe al sustantivo?", answer: "Adjetivo" },
+
+        { word: "Sinónimo", question: "¿Qué palabra tiene significado similar a otra?", answer: "Sinónimo" },
+        { word: "Sinónimo", question: "¿Qué palabra tiene significado similar a otra?", answer: "Sinónimo" },
+
+        { word: "Antónimo", question: "¿Qué palabra tiene significado opuesto?", answer: "Antónimo" },
+        { word: "Antónimo", question: "¿Qué palabra tiene significado opuesto?", answer: "Antónimo" },
+
+        { word: "Oración", question: "¿Conjunto de palabras con sentido completo?", answer: "Oración" },
+        { word: "Oración", question: "¿Conjunto de palabras con sentido completo?", answer: "Oración" }
+    ];
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+
+    const board = document.getElementById("board");
+
+    // Mezclar cartas
+    cardsData.sort(() => 0.5 - Math.random());
+
+    cardsData.forEach(item => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.textContent = "❓";
+        card.dataset.word = item.word;
+        card.dataset.question = item.question;
+        card.dataset.answer = item.answer;
+
+        card.addEventListener("click", () => {
+            if (lockBoard || card.classList.contains("flipped")) return;
+
+            card.textContent = item.word;
+            card.classList.add("flipped");
+
+            if (!firstCard) {
+                firstCard = card;
+            } else {
+                secondCard = card;
+                checkMatch();
+            }
+        });
+
+        board.appendChild(card);
+    });
+
+    function checkMatch() {
+        if (firstCard.dataset.word === secondCard.dataset.word) {
+            lockBoard = true;
+            setTimeout(() => {
+                askQuestion();
+            }, 500);
+        } else {
+            setTimeout(() => {
+                resetCards();
+            }, 800);
+        }
+    }
+
+    function askQuestion() {
+        const userAnswer = prompt(firstCard.dataset.question);
+
+        if (userAnswer &&
+            userAnswer.toLowerCase() === firstCard.dataset.answer.toLowerCase()) {
+            alert("✅ Correcto. ¡Buen trabajo!");
+            firstCard.classList.add("matched");
+            secondCard.classList.add("matched");
+        } else {
+            alert("❌ Incorrecto. Respuesta correcta: " + firstCard.dataset.answer);
+            firstCard.classList.remove("flipped");
+            secondCard.classList.remove("flipped");
+            firstCard.textContent = "❓";
+            secondCard.textContent = "❓";
+        }
+        resetCards(true);
+    }
+
+    function resetCards(keepMatched = false) {
+        if (!keepMatched) {
+            firstCard.textContent = "❓";
+            secondCard.textContent = "❓";
+            firstCard.classList.remove("flipped");
+            secondCard.classList.remove("flipped");
+        }
+        [firstCard, secondCard] = [null, null];
+        lockBoard = false;
+    }
+</script>
+
+</body>
+</html>
